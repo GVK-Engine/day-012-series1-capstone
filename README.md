@@ -1,163 +1,166 @@
-# Day 12 - Series 1: Perception Capstone
+# Series 1: Perception Capstone
 
-> MS Robotics and Autonomous Systems, Arizona State University, Dec 2026
-
----
-
-## What Series 1 Is
-
-Eleven perception projects built in sequence. Each one answers a question the previous one raised. Each one uses real sensor data, produces real numbers, and finds something that was not obvious before I measured it.
-
-This is not a tutorial collection. Every project has a novel finding. Every finding connects to the next.
+**Vamshikrishna Gadde | MS Robotics and Autonomous Systems, ASU, Dec 2026**
 
 ---
 
-## Series 1 Capstone Video
+## What This Is
+
+Eleven perception projects. Each one built on the previous. Each one on real sensor data with real numbers. Every finding raised a question the next project answered.
+
+This is not a tutorial collection. Every project has something nobody measured at student level before it.
+
+---
+
+## Capstone Video
 
 [![Series 1 Capstone](https://drive.google.com/thumbnail?id=1s65BKqvUQzPcdGB2qv0QXHKWCKKKOO5K&sz=w1280)](https://drive.google.com/file/d/1s65BKqvUQzPcdGB2qv0QXHKWCKKKOO5K/view)
 
-*All 11 projects compiled into one video. Every visual output from every project. Click to watch.*
+*All 11 projects. Every visual output. Every finding. Click to watch.*
 
 ---
 
 ## The 11 Projects
 
-### Day 01 - LiDAR Obstacle Detection
+### Day 01: LiDAR Obstacle Detection
+[github.com/GVK-Engine/day-001-lidar-obstacle-detection](https://github.com/GVK-Engine/day-001-lidar-obstacle-detection)
 
-The starting point. Raw Velodyne HDL-64E point clouds, voxelization, RANSAC ground removal, DBSCAN clustering. 28 objects detected per frame in 86ms on real KITTI data. Established the baseline pipeline that every subsequent project builds on.
+Raw Velodyne HDL-64E point clouds through voxelization, RANSAC ground removal, and DBSCAN clustering. 28 objects in 86ms on real KITTI data.
 
-```
-28 objects per frame
-86ms end-to-end pipeline
-KITTI HDL-64E sensor
-```
-
----
-
-### Day 02 - Stereo Camera Depth Safety
-
-Ran stereo disparity estimation on KITTI stereo pairs. Measured depth accuracy at every range band. The result was clear: cameras achieve 1.04m MAE at 0-10m but become unreliable beyond 35m even in clear weather with no rain, no fog, no adverse conditions.
+The finding: voxel size is a safety decision. At 0.4m the pipeline creates 8.5 ghost clusters where only 3-4 real objects exist. That 1.6ms speed gain is not worth phantom braking events.
 
 ```
-MAE 1.04m at 0-10m
-MAE 8.81m beyond 50m
-Reliable only to 35m
-```
-
-This finding set up the entire sensor fusion argument for Day 8.
-
----
-
-### Day 03 - PointPillars 3D Detector
-
-Built PointPillars from scratch. Pillar feature extraction, pseudo-image projection, 2D detection head. Trained on KITTI. 98.9% loss reduction over 8 epochs. 2.5 million parameters. No pretrained weights. Understanding the architecture at this level made every subsequent deep learning project faster to build.
-
-```
-2.5M parameters built from scratch
-98.9% training loss reduction
-KITTI 3D object detection
+28 objects per frame   86ms pipeline   KITTI HDL-64E
 ```
 
 ---
 
-### Day 04 - Multi-Camera BEV Perception
+### Day 02: Stereo Camera Depth Safety
+[github.com/GVK-Engine/day-002-stereo-depth-analysis](https://github.com/GVK-Engine/day-002-stereo-depth-analysis)
 
-Six cameras fused into a single bird's eye view representation using IPM homography projection. Ran detection on nuScenes Singapore. 178 objects visible simultaneously from a viewpoint no single camera can see. This is the same representation Tesla uses in their vision-only stack.
+Stereo disparity on KITTI pairs benchmarked across 9 frames. MAE 1.04m at 0-10m. MAE 8.81m beyond 50m. Standard deviation at 50m grows to 2.14m, meaning the error is not just large, it is unpredictable frame to frame.
 
-```
-178 objects from 6 cameras
-Bird's eye view fusion
-nuScenes Singapore dataset
-```
-
----
-
-### Day 05 - Multi-Object Tracking SORT
-
-Implemented SORT tracking on top of KITTI detections. Kalman filter state prediction, Hungarian algorithm assignment, IoU-based matching. Achieved 95.1% MOTP which beats the original paper's reported 77.5%. The key insight: the tracker is not the bottleneck. The detector is. A fast imperfect tracker on good detections outperforms a sophisticated tracker on weak detections.
+A consistent 2m error can be compensated for. A 2m average with 2m standard deviation cannot.
 
 ```
-95.1% MOTP, beats paper 77.5%
-1158 FPS tracker throughput
-Detector is the bottleneck
+MAE 1.04m at 0-10m   MAE 8.81m at 50m+   unsafe beyond 35m
 ```
 
 ---
 
-### Day 06 - Semantic Segmentation ROS2
+### Day 03: PointPillars 3D Detector
+[github.com/GVK-Engine/day-003-pointpillars-3d-detector](https://github.com/GVK-Engine/day-003-pointpillars-3d-detector)
 
-Deployed DeepLabV3 inside a ROS2 Humble node. Measured real inference time including ROS2 message overhead, not just raw PyTorch inference. 52.6 FPS on RTX 4050. Measured warmup cost separately and found the first frame takes 3.2x longer than steady state, something most benchmarks ignore.
+PointPillars built from scratch. Pillar feature extraction, scatter to pseudo-image, 2D backbone, detection head. 2.5M parameters trained on KITTI from random initialization. 98.9% loss reduction in 10 epochs.
 
-```
-52.6 FPS on RTX 4050
-ROS2 Humble deployment
-Warmup cost measured: 3.2x first frame
-```
-
----
-
-### Day 07 - Adverse Weather Perception
-
-Applied Marshall-Palmer rain attenuation and Koschmieder fog extinction models to real KITTI LiDAR scans. Tested 42 rain and fog combinations. The finding surprised me. Rain at 100mm/hr, which is Phoenix monsoon level, is survivable. Fog below 75m visibility is not. They are not symmetric failures and they should not be treated the same way in safety documentation.
+The finding: train and validation loss track together throughout. The architecture learns to generalize, not memorize, from the first epoch.
 
 ```
-Rain safe at 100mm/hr
-Fog unsafe below 75m visibility
-42 conditions tested, ODD boundary measured
+2.5M parameters from scratch   98.9% loss reduction   1.48 hours CPU
 ```
 
 ---
 
-### Day 08 - LiDAR-Camera Depth Completion
+### Day 04: Multi-Camera BEV Perception
+[github.com/GVK-Engine/day-004-bev-perception](https://github.com/GVK-Engine/day-004-bev-perception)
 
-Took the Day 2 finding (cameras unreliable beyond 35m) and the Day 7 finding (LiDAR survives all rain) and built the fusion that covers both. Sparse LiDAR projected onto camera image, dense completion network fills gaps. 44x MAE improvement at 0-10m over camera-only. 100% spatial coverage from 1.3% sparse input.
+Six cameras projected into a unified bird's eye view using Inverse Perspective Mapping. 178 objects visible simultaneously on nuScenes Singapore. Full 360 coverage with no LiDAR.
 
-```
-44x MAE improvement 0-10m
-100% coverage from 1.3% sparse input
-108-frame demo video
-```
-
----
-
-### Day 09 - Domain Shift Analysis
-
-Took the same detector trained on KITTI Germany and deployed it on nuScenes Singapore. 58.4% detection drop. I then spent time finding the root cause. It was not the city. It was not the scene complexity. It was the sensor. HDL-64E produces 121k points per scan. HDL-32E produces 34k points. The detector learned point density patterns specific to one sensor and fails when those patterns change.
+The finding: IPM assumes z=0 for every world point. A 3m truck at 15m has its roof projecting 2-3m behind its actual BEV position. This systematic error is invisible until you implement the math yourself.
 
 ```
-58.4% detection drop across datasets
-Root cause: sensor, not scene
-HDL-64E 121k pts vs HDL-32E 34k pts
+178 objects from 6 cameras   nuScenes Singapore   full 360 BEV
 ```
 
 ---
 
-### Day 10 - Neural Occupancy Network
+### Day 05: Multi-Object Tracking SORT
+[github.com/GVK-Engine/day-005-multi-object-tracking](https://github.com/GVK-Engine/day-005-multi-object-tracking)
 
-Built a 4-state voxel uncertainty system. FREE-CONFIRMED means a laser beam passed through the voxel and confirmed it empty. FREE-ASSUMED means nothing confirmed it but nothing contradicted it either. These are fundamentally different states and treating them the same way in path planning is how autonomous vehicles end up driving into occluded objects.
+Kalman filter prediction, Hungarian algorithm assignment, IoU matching. 95.1% MOTP on MOT17, beating the paper's 77.5%. 1158 FPS on CPU.
 
-Trained a 3D CNN on 400k KITTI samples. 100% accuracy. Found the unsafe planning boundary: at 40m from the sensor, FREE-CONFIRMED and FREE-ASSUMED voxels equalize. The system cannot tell safe space from uncertain space beyond that range.
+The finding: MOTA is low because the pre-computed detection file provides 5.8 detections per frame. The tracker cannot track what the detector never found. The bottleneck is always the detector.
 
 ```
-4-state uncertainty classification
-Unsafe planning boundary at 40m
-3D CNN 72k parameters, 100% accuracy
-282ms pipeline on RTX 4050
+95.1% MOTP beats paper 77.5%   1158 FPS   detector is the bottleneck
 ```
 
 ---
 
-### Day 11 - ASU Campus Perception
+### Day 06: Semantic Segmentation ROS2
+[github.com/GVK-Engine/day-006-semantic-segmentation](https://github.com/GVK-Engine/day-006-semantic-segmentation)
 
-Took a KITTI-trained YOLOv8 detector and deployed it on real footage I filmed at ASU Tempe campus. Measured five types of failure systematically.
+DeepLabV3 with MobileNetV3 deployed inside a ROS2 Humble subscriber-publisher node. 52.6 FPS steady state on RTX 4050. Frame 1 runs at 4.5 FPS.
 
-The most important finding: sun glare causes a 56.5% detection rate collapse. I then ran YOLOv8x, the 68 million parameter version, 20 times larger than nano, on the same footage. It performed worse in glare than the small model. Model size does not fix a training distribution mismatch. Arizona sun is simply outside the distribution of overcast German highway footage. No amount of scaling resolves that.
+The finding: the first inference triggers CUDA JIT kernel compilation. Production systems always run a warmup pass. Most benchmarks hide this cost. I measured it explicitly.
 
 ```
-56.5% detection drop in Arizona sun
-YOLOv8x worse than nano in glare
-Golf cart: 0 detections, vocabulary gap
-2565 frames across 8 campus scenarios
+52.6 FPS steady state   4.5 FPS frame 1   3 ROS2 topics published
+```
+
+---
+
+### Day 07: Adverse Weather LiDAR Analysis
+[github.com/GVK-Engine/day-007-adverse-weather-perception](https://github.com/GVK-Engine/day-007-adverse-weather-perception)
+
+Marshall-Palmer rain attenuation and Koschmieder fog extinction applied to real KITTI LiDAR scans. 42 rain and fog combinations benchmarked.
+
+The finding: rain at 100mm/hr (Phoenix monsoon) achieves 88.8% detection. Fog below 75m visibility drops to 80% and falls fast. They are not symmetric failures. Rain adds ghost points. Fog removes real ones. They require different safety responses.
+
+```
+Rain safe at 100mm/hr   fog unsafe below 75m   42 conditions tested
+```
+
+---
+
+### Day 08: LiDAR-Camera Depth Completion
+[github.com/GVK-Engine/day-008-depth-completion](https://github.com/GVK-Engine/day-008-depth-completion)
+
+Day 2 proved cameras fail at range. Day 7 proved LiDAR survives rain. Day 8 fuses both. Sparse LiDAR projected onto camera, IP-Basic guided completion fills the remaining 95.9% of pixels.
+
+44x MAE improvement at 0-10m over camera alone. 100% spatial coverage from 4.1% sparse input. Evaluated on honest 80/20 holdout.
+
+```
+44x MAE improvement 0-10m   100% coverage   80/20 holdout evaluation
+```
+
+---
+
+### Day 09: Domain Shift Analysis
+[github.com/GVK-Engine/day-009-domain-shift](https://github.com/GVK-Engine/day-009-domain-shift)
+
+Same detector on KITTI Germany and nuScenes Singapore. Zero retuning. 58.4% detection drop. Point cloud density dropped 71.5% across the same transition.
+
+The finding: the drops are proportional. The scene did not cause the failure. The sensor did. HDL-64E produces 121k points per scan. HDL-32E produces 34k. DBSCAN parameters tuned for one do not transfer to the other.
+
+```
+58.4% detection drop   71.5% point drop   root cause: sensor not scene
+```
+
+---
+
+### Day 10: Neural Occupancy Network
+[github.com/GVK-Engine/day-010-occupancy-network](https://github.com/GVK-Engine/day-010-occupancy-network)
+
+4-state voxel classification: OCCUPIED-CONFIRMED, FREE-CONFIRMED, FREE-ASSUMED, UNKNOWN-DANGER. 3D CNN trained on 400k KITTI samples, 100% accuracy. 282ms pipeline on RTX 4050.
+
+The finding: at 40-50m the FREE-CONFIRMED to FREE-ASSUMED ratio reaches 1:1. The system cannot distinguish confirmed free space from assumed free space. A path planner operating beyond 40m on this sensor is making guesses, not decisions.
+
+```
+4-state uncertainty   unsafe boundary at 40m   72k parameter CNN   282ms
+```
+
+---
+
+### Day 11: ASU Campus Perception
+[github.com/GVK-Engine/day-011-asu-perception](https://github.com/GVK-Engine/day-011-asu-perception)
+
+KITTI-trained YOLOv8 on real ASU Tempe footage filmed with a phone. 2,565 frames, 8 scenarios.
+
+The finding: sun glare caused a 56.5% detection collapse. YOLOv8x (68M parameters) performed worse than nano (3.2M) in glare. More parameters do not fix a training distribution mismatch. The model needs Arizona data, not more capacity.
+
+```
+56.5% glare drop   YOLOv8x worse than nano   golf cart: 0 detections
 ```
 
 ---
@@ -165,54 +168,36 @@ Golf cart: 0 detections, vocabulary gap
 ## The Connected Story
 
 ```
-Day 2: cameras fail beyond 35m
-Day 7: LiDAR survives rain, fails in dense fog
-Day 8: fuse them together, cover both failures
+Day 2:  cameras fail beyond 35m
+Day 7:  LiDAR survives rain, fails in dense fog
+Day 8:  fuse both, 44x improvement, full coverage
 
-Day 9: same detector, different city, 58.4% drop
+Day 9:  same detector, different sensor, 58.4% drop
 Day 11: same detector, different continent, same problem
-        root cause confirmed: distribution mismatch
+        root cause confirmed both times: distribution mismatch
 
 Day 10: not just where objects are
         but where space is safe to plan through
-        the representation that ties perception to planning
+        the representation that connects perception to planning
 ```
 
----
-
-## Series 1 Summary
-
-| Project | Key Finding |
-|---------|-------------|
-| Day 01 LiDAR Detection | 86ms, 28 objects, KITTI baseline |
-| Day 02 Stereo Depth | Camera unsafe beyond 35m |
-| Day 03 PointPillars | 98.9% loss reduction from scratch |
-| Day 04 BEV Perception | 178 objects, 6 cameras fused |
-| Day 05 MOT SORT | 95.1% MOTP, beats published paper |
-| Day 06 Segmentation | 52.6 FPS in live ROS2 pipeline |
-| Day 07 Adverse Weather | Fog unsafe below 75m, rain survivable |
-| Day 08 Depth Completion | 44x MAE improvement, 100% coverage |
-| Day 09 Domain Shift | 58.4% drop, sensor not scene |
-| Day 10 Occupancy Network | Unsafe planning boundary at 40m |
-| Day 11 ASU Perception | Scaling cannot fix domain shift |
+Every finding was a setup for the next project. The series reads as a single engineering argument.
 
 ---
 
-## All Project Repositories
+## What I Learned Across 11 Projects
 
-| Project | Repository |
-|---------|------------|
-| Day 01 | [day-001-lidar-obstacle-detection](https://github.com/GVK-Engine/day-001-lidar-obstacle-detection) |
-| Day 02 | [day-002-stereo-depth-analysis](https://github.com/GVK-Engine/day-002-stereo-depth-analysis) |
-| Day 03 | [day-003-pointpillars-3d-detector](https://github.com/GVK-Engine/day-003-pointpillars-3d-detector) |
-| Day 04 | [day-004-bev-perception](https://github.com/GVK-Engine/day-004-bev-perception) |
-| Day 05 | [day-005-multi-object-tracking](https://github.com/GVK-Engine/day-005-multi-object-tracking) |
-| Day 06 | [day-006-semantic-segmentation](https://github.com/GVK-Engine/day-006-semantic-segmentation) |
-| Day 07 | [day-007-adverse-weather-perception](https://github.com/GVK-Engine/day-007-adverse-weather-perception) |
-| Day 08 | [day-008-depth-completion](https://github.com/GVK-Engine/day-008-depth-completion) |
-| Day 09 | [day-009-domain-shift](https://github.com/GVK-Engine/day-009-domain-shift) |
-| Day 10 | [day-010-occupancy-network](https://github.com/GVK-Engine/day-010-occupancy-network) |
-| Day 11 | [day-011-asu-perception](https://github.com/GVK-Engine/day-011-asu-perception) |
+Real sensor data humbles you in ways simulation never does. Ghost detections from 0.4m voxels, LiDAR occlusion shadows, GPU warmup costs, DBSCAN parameters that break on a different sensor type, none of these appeared in any paper I read. They appeared when I ran real data and looked carefully at the output.
+
+The most recurring lesson: what you measure depends entirely on how you measure it. MOTA is not tracker quality. It is detector quality. MOTP is tracker quality. Standard deviation at 50m tells you more about sensor reliability than mean MAE. The 80/20 holdout makes the depth completion result honest. Understanding what each metric actually measures is the skill that separates good engineering from running benchmarks.
+
+---
+
+## What Comes Next
+
+Series 2 builds planning and control on top of Series 1 perception. Series 3 integrates everything into a running autonomous system.
+
+The perception problems measured here, domain shift, adverse weather, vocabulary gaps, uncertainty quantification, are exactly the problems that make AV deployment in new cities hard. Series 2 starts knowing where the boundaries are.
 
 ---
 
@@ -222,26 +207,13 @@ Day 10: not just where objects are
 git clone https://github.com/GVK-Engine/day-012-series1-capstone
 cd day-012-series1-capstone
 pip install -r requirements.txt
-```
-
-Update all project paths in `capstone_video.py` to match your local directory structure.
-
-```bash
 py -3.11 capstone_video.py
 ```
 
-Builds `series1_capstone.mp4` pulling every visual output from all 11 project folders.
+Update all project paths in `capstone_video.py` to your local directories. Builds `series1_capstone.mp4` pulling every visual from all 11 project folders.
 
 ---
 
 ## Stack
 
 `Python 3.11` `PyTorch 2.6` `OpenCV` `Matplotlib` `imageio` `NumPy` `YOLOv8` `ROS2 Humble` `KITTI` `nuScenes`
-
----
-
-## What Comes Next
-
-Series 1 covers the full perception stack from raw sensor data to world representation. Series 2 builds planning and control on top of it. Series 3 integrates everything into a running autonomous system in simulation.
-
-The perception problems measured in Series 1, domain shift, adverse weather, vocabulary gaps, uncertainty quantification, are exactly the problems that make deploying AV systems in new cities hard. Series 2 starts knowing where the perception boundaries are.
