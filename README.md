@@ -22,7 +22,7 @@ This is not a tutorial collection. Every project has something nobody measured a
 
 ## The 11 Projects
 
-### Day 01: LiDAR Obstacle Detection
+### 1. LiDAR Obstacle Detection
 [github.com/GVK-Engine/day-001-lidar-obstacle-detection](https://github.com/GVK-Engine/day-001-lidar-obstacle-detection)
 
 Raw Velodyne HDL-64E point clouds through voxelization, RANSAC ground removal, and DBSCAN clustering. 28 objects in 86ms on real KITTI data.
@@ -35,7 +35,7 @@ The finding: voxel size is a safety decision. At 0.4m the pipeline creates 8.5 g
 
 ---
 
-### Day 02: Stereo Camera Depth Safety
+### 2. Stereo Camera Depth Safety
 [github.com/GVK-Engine/day-002-stereo-depth-analysis](https://github.com/GVK-Engine/day-002-stereo-depth-analysis)
 
 Stereo disparity on KITTI pairs benchmarked across 9 frames. MAE 1.04m at 0-10m. MAE 8.81m beyond 50m. Standard deviation at 50m grows to 2.14m, meaning the error is not just large, it is unpredictable frame to frame.
@@ -48,7 +48,7 @@ MAE 1.04m at 0-10m   MAE 8.81m at 50m+   unsafe beyond 35m
 
 ---
 
-### Day 03: PointPillars 3D Detector
+### 3. PointPillars 3D Detector
 [github.com/GVK-Engine/day-003-pointpillars-3d-detector](https://github.com/GVK-Engine/day-003-pointpillars-3d-detector)
 
 PointPillars built from scratch. Pillar feature extraction, scatter to pseudo-image, 2D backbone, detection head. 2.5M parameters trained on KITTI from random initialization. 98.9% loss reduction in 10 epochs.
@@ -61,7 +61,7 @@ The finding: train and validation loss track together throughout. The architectu
 
 ---
 
-### Day 04: Multi-Camera BEV Perception
+### 4. Multi-Camera BEV Perception
 [github.com/GVK-Engine/day-004-bev-perception](https://github.com/GVK-Engine/day-004-bev-perception)
 
 Six cameras projected into a unified bird's eye view using Inverse Perspective Mapping. 178 objects visible simultaneously on nuScenes Singapore. Full 360 coverage with no LiDAR.
@@ -74,7 +74,7 @@ The finding: IPM assumes z=0 for every world point. A 3m truck at 15m has its ro
 
 ---
 
-### Day 05: Multi-Object Tracking SORT
+### 5. Multi-Object Tracking SORT
 [github.com/GVK-Engine/day-005-multi-object-tracking](https://github.com/GVK-Engine/day-005-multi-object-tracking)
 
 Kalman filter prediction, Hungarian algorithm assignment, IoU matching. 95.1% MOTP on MOT17, beating the paper's 77.5%. 1158 FPS on CPU.
@@ -87,7 +87,7 @@ The finding: MOTA is low because the pre-computed detection file provides 5.8 de
 
 ---
 
-### Day 06: Semantic Segmentation ROS2
+### 6. Semantic Segmentation ROS2
 [github.com/GVK-Engine/day-006-semantic-segmentation](https://github.com/GVK-Engine/day-006-semantic-segmentation)
 
 DeepLabV3 with MobileNetV3 deployed inside a ROS2 Humble subscriber-publisher node. 52.6 FPS steady state on RTX 4050. Frame 1 runs at 4.5 FPS.
@@ -100,7 +100,7 @@ The finding: the first inference triggers CUDA JIT kernel compilation. Productio
 
 ---
 
-### Day 07: Adverse Weather LiDAR Analysis
+### 7. Adverse Weather LiDAR Analysis
 [github.com/GVK-Engine/day-007-adverse-weather-perception](https://github.com/GVK-Engine/day-007-adverse-weather-perception)
 
 Marshall-Palmer rain attenuation and Koschmieder fog extinction applied to real KITTI LiDAR scans. 42 rain and fog combinations benchmarked.
@@ -113,7 +113,7 @@ Rain safe at 100mm/hr   fog unsafe below 75m   42 conditions tested
 
 ---
 
-### Day 08: LiDAR-Camera Depth Completion
+### 8. LiDAR-Camera Depth Completion
 [github.com/GVK-Engine/day-008-depth-completion](https://github.com/GVK-Engine/day-008-depth-completion)
 
 Day 2 proved cameras fail at range. Day 7 proved LiDAR survives rain. Day 8 fuses both. Sparse LiDAR projected onto camera, IP-Basic guided completion fills the remaining 95.9% of pixels.
@@ -126,7 +126,7 @@ Day 2 proved cameras fail at range. Day 7 proved LiDAR survives rain. Day 8 fuse
 
 ---
 
-### Day 09: Domain Shift Analysis
+### 9. Domain Shift Analysis
 [github.com/GVK-Engine/day-009-domain-shift](https://github.com/GVK-Engine/day-009-domain-shift)
 
 Same detector on KITTI Germany and nuScenes Singapore. Zero retuning. 58.4% detection drop. Point cloud density dropped 71.5% across the same transition.
@@ -139,7 +139,7 @@ The finding: the drops are proportional. The scene did not cause the failure. Th
 
 ---
 
-### Day 10: Neural Occupancy Network
+### 10. Neural Occupancy Network
 [github.com/GVK-Engine/day-010-occupancy-network](https://github.com/GVK-Engine/day-010-occupancy-network)
 
 4-state voxel classification: OCCUPIED-CONFIRMED, FREE-CONFIRMED, FREE-ASSUMED, UNKNOWN-DANGER. 3D CNN trained on 400k KITTI samples, 100% accuracy. 282ms pipeline on RTX 4050.
@@ -152,7 +152,7 @@ The finding: at 40-50m the FREE-CONFIRMED to FREE-ASSUMED ratio reaches 1:1. The
 
 ---
 
-### Day 11: ASU Campus Perception
+### 11. ASU Campus Perception
 [github.com/GVK-Engine/day-011-asu-perception](https://github.com/GVK-Engine/day-011-asu-perception)
 
 KITTI-trained YOLOv8 on real ASU Tempe footage filmed with a phone. 2,565 frames, 8 scenarios.
